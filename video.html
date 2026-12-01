@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>影片產製用</title>
+<style>
+  html,body{margin:0;background:#fdf8ef;font-family:"PingFang TC","Noto Sans TC",sans-serif}
+  svg{display:block}
+</style></head>
+<body>
+<svg id="v" width="1280" height="720" viewBox="0 0 1280 720" font-family="PingFang TC, Noto Sans TC, sans-serif"></svg>
+<script src="draw.js"></script>
+<script src="scenes.js"></script>
+<script>
+// DUR：每段秒數；CAPS：每段字幕切句與時間（由 build_video.py 注入）
+window.DUR = SCENES.map(() => 6);
+window.CAPS = null;
+function capAt(i, t) {
+  if (!CAPS) return SCENES[i].say;
+  for (const c of CAPS[i]) if (t >= c.s && t < c.e) return c.text;
+  return '';
+}
+function wrap(txt, max) { const out = []; let line = ''; for (const ch of txt) { line += ch; if (line.length >= max && /[，。：；、！？]/.test(ch)) { out.push(line); line = ''; } } if (line) out.push(line); return out; }
+window.renderScene = function (i, t) {
+  const sc = SCENES[i];
+  let s = `<rect width="1280" height="720" fill="#fdf8ef"/>`;
+  s += `<g>${sc.draw(t)}</g>`;
+  s += `<rect width="1280" height="78" fill="#2c3e50"/><text x="40" y="52" font-size="36" font-weight="900" fill="#fff">${sc.title}</text>`;
+  s += `<text x="1240" y="50" font-size="22" fill="#cfd8dc" text-anchor="end">${i + 1} / ${SCENES.length}</text>`;
+  const cap = capAt(i, t);
+  if (cap) {
+    const lines = wrap(cap, 26).slice(0, 2);
+    const h = 30 + lines.length * 46;
+    s += `<rect x="0" y="${720 - h}" width="1280" height="${h}" fill="rgba(255,255,255,.93)"/>`;
+    lines.forEach((l, k) => s += `<text x="640" y="${720 - h + 52 + k * 46}" font-size="36" font-weight="800" fill="#2c3e50" text-anchor="middle">${l}</text>`);
+  }
+  document.getElementById('v').innerHTML = s;
+};
+renderScene(0, 0);
+</script>
+</body></html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>感應垃圾桶：伺服馬達裝在哪裡？怎麼推開蓋子？</title>
+<style>
+  :root { --ink:#2c3e50; --blue:#2b5ea8; --red:#e03b3b; --green:#1f9d55; --bg:#fdf8ef; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; font-size:20px; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  h1 { font-size:clamp(26px,5vw,38px); line-height:1.3; margin:12px 0 4px; text-align:center; }
+  .sub { text-align:center; color:#6b7a89; margin:0 0 18px; font-size:18px; }
+  video { width:100%; border-radius:16px; background:#000; display:block; }
+  .key { background:#fff3c4; border:3px solid #f5c542; border-radius:16px; padding:12px 18px; margin:18px 0; font-size:22px; font-weight:800; }
+  .key ol { margin:6px 0 0; padding-left:1.4em; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0 18px; }
+  nav a { background:#fff; border:2px solid #e3d7c2; border-radius:999px; padding:4px 14px; color:var(--ink); text-decoration:none; font-size:17px; font-weight:700; }
+  .step { background:#fff; border-radius:20px; box-shadow:0 3px 0 #eadfcc; margin:22px 0; overflow:hidden; }
+  .step h2 { margin:0; background:var(--ink); color:#fff; font-size:24px; padding:10px 18px; }
+  .step svg { width:100%; height:auto; display:block; background:var(--bg); }
+  .step .txt { padding:10px 20px 16px; }
+  .step ul { margin:6px 0; padding-left:1.2em; }
+  .warn { color:var(--red); font-weight:800; }
+  .ok { color:var(--green); font-weight:800; }
+  table { border-collapse:collapse; width:100%; font-size:18px; }
+  td, th { border:1px solid #e3d7c2; padding:8px 10px; vertical-align:top; text-align:left; }
+  th { background:#f6efe2; }
+  details { background:#fff; border-radius:14px; padding:10px 18px; margin:22px 0; font-size:18px; }
+  summary { cursor:pointer; font-weight:800; font-size:20px; }
+  footer { text-align:center; color:#8a97a3; font-size:15px; margin:28px 0 12px; }
+  @media print { video, nav { display:none; } .step { break-inside:avoid; box-shadow:none; border:1px solid #ccc; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>感應垃圾桶：伺服馬達裝在哪裡？<br>怎麼推開蓋子？</h1>
+  <p class="sub">配合「03 感應垃圾桶」的程式：馬達接 D5、0 度＝關、90 度＝開</p>
+
+  <video controls preload="metadata" src="video.mp4"><track kind="subtitles" srclang="zh-Hant" label="中文" src="video.vtt"></video>
+
+  <div class="key">先記住三件事
+    <ol>
+      <li>先插電，馬達自己回到 0 度（程式第一塊積木）</li>
+      <li>0 度：推桿平躺、指向前面，<u>不碰蓋子</u></li>
+      <li>馬達貼後牆內側、靠近摺線，軸朝左或右</li>
+    </ol>
+  </div>
+
+  <nav id="nav"></nav>
+  <div id="steps"></div>
+
+  <details>
+    <summary>給老師：為什麼推桿不要黏在蓋子上？</summary>
+    <p>推桿只是從下面「頂」開蓋子，關的時候蓋子靠自己的重量放下。這樣 0 度的位置差一兩個齒也沒關係，只要 0 度時推桿在蓋子下面、沒有碰到就好。</p>
+    <p>如果把舵臂黏死在蓋子上，0 度只要差一點點，蓋子關好時馬達還想再轉，就會一直出力、嗡嗡叫、發燙。這就是講義說的「☆不要在旋轉時卡住」。</p>
+    <p>程式完全照講義：開始時 <b>設定腳位 D5 (PWM) 的伺服馬達角度為 0</b>，分段打開「重複 9 次、角度改變 10、等待 0.1 秒」到 90 度。不用改程式；燒錄後每次插電，第一塊積木就會把馬達送回 0 度，這就是「歸零」。</p>
+    <p>材料：SG90 伺服馬達、單邊舵臂＋小螺絲、冰棒棍一段（約 4 公分）、熱熔膠。</p>
+    <p>圖都是依 SG90 的實際尺寸（長 22.8、寬 12.2 mm，軸距一端約 5.9 mm）與一個約 12×10×8 公分的紙盒計算畫出來的，比例放大。蓋子打開的角度也是算出來的：推桿 4 公分、軸在盒口下 1.5 公分時，90 度約可把蓋子頂到接近直立。紙盒大小不同時，原則一樣。</p>
+  </details>
+
+  <footer>臺北市數位學習中心　｜　影片可下載：<a href="video.mp4" download>video.mp4</a>・<a href="video.srt" download>字幕 srt</a></footer>
+</main>
+
+<script src="draw.js"></script>
+<script src="scenes.js"></script>
+<script>
+// 每個步驟：用影片同一套畫面（scenes.js），配上條列說明
+const STEPS = [
+  { i: 1, loop: 16, txt: `<ul><li>開始時：<b>設定腳位 D5 的伺服馬達角度為 0</b> → 蓋子<b>關</b></li><li>有人靠近：角度到 <b>90</b> → 蓋子<b>開</b></li></ul>` },
+  { i: 2, loop: 6, txt: `<ul><li>程式燒錄後，Quno <b>一插電</b>，第一塊積木就讓馬達軸轉到 0 度。</li><li>先插電、等馬達轉好，<b>再</b>裝舵臂。</li><li class="warn">不要用手轉馬達軸（會壞）。</li></ul>` },
+  { i: 3, loop: 6, txt: `<ul><li>冰棒棍剪約 <b>4 公分</b>，用熱熔膠黏在單邊舵臂上。</li><li>只有舵臂太短，推不開蓋子。</li></ul>` },
+  { i: 4, loop: 8, txt: `<ul><li>貼在<b>後面那面牆的內側</b>，靠近蓋子的<b>摺線</b>。</li><li>馬達側躺，<b>軸朝左或朝右</b>，和摺線平行。</li></ul>` },
+  { i: 5, loop: 8, txt: `<ul><li>馬達軸在盒口下面約 <b>1.5 公分</b>。</li><li>0 度：推桿<b>平躺、指向前面</b>（超音波那邊）。</li><li class="ok">推桿和蓋子之間要留空隙，不能頂到蓋子。</li></ul>` },
+  { i: 6, loop: 7, txt: `<ul><li>確認馬達在 0 度，把推桿套上去：平躺、朝前。</li><li>對不準：拔起來換一個齒再套，<b>寧可低一點，不要翹起來</b>。</li><li>鎖上小螺絲。</li></ul>` },
+  { i: 7, loop: 5, txt: `<ul><li><b>先不要黏！</b>手拿著馬達靠在位置上，手放到超音波前面。</li><li class="ok">推桿往上立 → 方向對了。</li><li class="warn">推桿往下轉 → 等它回到 0 度，馬達換邊（軸朝另一邊），推桿重新套成平躺朝前。</li></ul>` },
+  { i: 8, loop: 7, txt: `<ul><li>熱熔膠黏<b>馬達的身體</b>，不要黏到軸和推桿。</li><li>電線接 Quno 的 <b>D5</b>（和程式一樣）。</li></ul>` },
+  { i: 9, loop: 6, txt: `<ul><li>手靠近 → 推桿一格一格立起來，頂開蓋子。</li><li>等 5 秒 → 一格一格放下，蓋子靠重量關上。</li><li>推桿<b>不用</b>黏在蓋子上。</li></ul>` },
+  { i: 10, loop: 4, txt: `<table><tr><th>現象</th><th>原因</th><th>怎麼改</th></tr>
+      <tr><td>馬達一直嗡嗡叫、發燙</td><td>0 度時推桿頂到蓋子，卡住了</td><td>馬達往下移一點；或推桿換一個齒，低一點。<span class="warn">卡太久馬達會壞。</span></td></tr></table>` },
+  { i: 11, loop: 4, txt: `<table><tr><th>現象</th><th>原因</th><th>怎麼改</th></tr>
+      <tr><td>蓋子只開一點點</td><td>推桿太短，或馬達離摺線太遠</td><td>推桿加長一點；馬達往摺線靠近。</td></tr>
+      <tr><td>推桿往下轉</td><td>馬達方向反了</td><td>馬達換邊，推桿重新套（步驟 5）。</td></tr>
+      <tr><td>蓋子關不好、翹起來</td><td>0 度時推桿太高</td><td>推桿換一個齒，讓它低一點。</td></tr></table>` },
+];
+const box = document.getElementById('steps'), nav = document.getElementById('nav'), live = [];
+STEPS.forEach((st, n) => {
+  const sc = SCENES[st.i];
+  const el = document.createElement('section'); el.className = 'step'; el.id = 's' + n;
+  el.innerHTML = `<h2>${sc.title}</h2><svg viewBox="0 80 1280 520" role="img" aria-label="${sc.title}"></svg><div class="txt">${st.txt}</div>`;
+  box.appendChild(el);
+  nav.insertAdjacentHTML('beforeend', `<a href="#s${n}">${sc.title.split(/[：　]/)[0]}</a>`);
+  live.push({ st, svg: el.querySelector('svg'), on: false, t0: 0 });
+});
+const io = new IntersectionObserver(es => es.forEach(e => { const L = live.find(l => l.svg === e.target); L.on = e.isIntersecting; if (L.on) L.t0 = performance.now(); }), { threshold: 0.3 });
+live.forEach(L => { io.observe(L.svg); L.svg.innerHTML = SCENES[L.st.i].draw(30); });
+function tick(now) {
+  for (const L of live) if (L.on) L.svg.innerHTML = SCENES[L.st.i].draw(((now - L.t0) / 1000) % L.st.loop + (L.st.i === 1 ? 0 : 0));
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
