@@ -1,38 +1,37 @@
-<!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><title>影片產製用</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>影片產製用</title>
+<link rel="stylesheet" href="style.css">
 <style>
-  html,body{margin:0;background:#fdf8ef;font-family:"PingFang TC","Noto Sans TC",sans-serif}
-  svg{display:block}
-</style></head>
-<body>
-<svg id="v" width="1280" height="720" viewBox="0 0 1280 720" font-family="PingFang TC, Noto Sans TC, sans-serif"></svg>
-<script src="draw.js"></script>
-<script src="scenes.js"></script>
-<script>
-// DUR：每段秒數；CAPS：每段字幕切句與時間（由 build_video.py 注入）
-window.DUR = SCENES.map(() => 6);
+html,body{margin:0;background:#000;font-family:"PingFang TC","Noto Sans TC",sans-serif}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden}
+#gl{position:absolute;inset:0}
+#bar{position:absolute;left:0;top:0;right:0;height:74px;background:rgba(44,62,80,.94);color:#fff;font-size:34px;font-weight:900;display:flex;align-items:center;padding:0 36px;justify-content:space-between}
+#bar small{font-size:20px;color:#cfd8dc;font-weight:500}
+#ov{position:absolute;left:30px;top:96px;font-size:22px}
+#ov:empty{display:none}
+#cap{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.93);text-align:center;font-size:34px;font-weight:800;color:#2c3e50;padding:14px 60px 18px;line-height:1.4}
+#cap:empty{display:none}
+</style></head><body>
+<div id="stage"><div id="gl"></div><div id="ov"></div><div id="bar"></div><div id="cap"></div></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+import { createWorld } from './world.js';
+import { STEPS, CAM, DEFAULT } from './steps.js';
+const w = createWorld(document.getElementById('gl'), { capture: true, pixelRatio: 1 });
+window.STEPS_SAY = STEPS.map(s => s.say);
 window.CAPS = null;
-function capAt(i, t) {
-  if (!CAPS) return SCENES[i].say;
-  for (const c of CAPS[i]) if (t >= c.s && t < c.e) return c.text;
-  return '';
-}
-function wrap(txt, max) { const out = []; let line = ''; for (const ch of txt) { line += ch; if (line.length >= max && /[，。：；、！？]/.test(ch)) { out.push(line); line = ''; } } if (line) out.push(line); return out; }
-window.renderScene = function (i, t) {
-  const sc = SCENES[i];
-  let s = `<rect width="1280" height="720" fill="#fdf8ef"/>`;
-  s += `<g>${sc.draw(t)}</g>`;
-  s += `<rect width="1280" height="78" fill="#2c3e50"/><text x="40" y="52" font-size="36" font-weight="900" fill="#fff">${sc.title}</text>`;
-  s += `<text x="1240" y="50" font-size="22" fill="#cfd8dc" text-anchor="end">${i + 1} / ${SCENES.length}</text>`;
-  const cap = capAt(i, t);
-  if (cap) {
-    const lines = wrap(cap, 26).slice(0, 2);
-    const h = 30 + lines.length * 46;
-    s += `<rect x="0" y="${720 - h}" width="1280" height="${h}" fill="rgba(255,255,255,.93)"/>`;
-    lines.forEach((l, k) => s += `<text x="640" y="${720 - h + 52 + k * 46}" font-size="36" font-weight="800" fill="#2c3e50" text-anchor="middle">${l}</text>`);
-  }
-  document.getElementById('v').innerHTML = s;
+window.renderStep = (i, t) => {
+  const st = STEPS[i];
+  Object.assign(w.S, DEFAULT, st.state(t));
+  const c = CAM[st.cam(t)];
+  // 開場與結尾：鏡頭慢慢繞
+  if (i === 0 || i === STEPS.length - 1) { const a = t * .06, r = Math.hypot(c.pos[0], c.pos[2]), a0 = Math.atan2(c.pos[0], c.pos[2]);
+    w.setCam([r * Math.sin(a0 + a), c.pos[1], r * Math.cos(a0 + a)], c.tgt); } else w.setCam(c.pos, c.tgt);
+  w.render();
+  document.getElementById('bar').innerHTML = `${st.title}<small>${i + 1} / ${STEPS.length}</small>`;
+  document.getElementById('ov').innerHTML = st.overlay ? st.overlay(t) : '';
+  let cap = st.say;
+  if (CAPS) { cap = ''; for (const c of CAPS[i]) if (t >= c.s && t < c.e) cap = c.text; }
+  document.getElementById('cap').textContent = cap;
 };
-renderScene(0, 0);
-</script>
-</body></html>
+window.ready = true;
+</script></body></html>
